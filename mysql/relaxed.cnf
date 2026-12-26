@@ -1,4 +1,4 @@
-# 永続性を捨てて書き込みを速くする設定。問い3でこれが投入を縮めるかを測る
+# Trades durability for faster writes. Question 3 measures whether this shortens seeding.
 [mysqld]
 innodb_flush_log_at_trx_commit=0
 sync_binlog=0

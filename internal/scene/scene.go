@@ -18,18 +18,18 @@ type Scene struct {
 	Expect []Check
 }
 
-// Overlap は場面どうしの ID の重なり方を決める。
+// Overlap decides how IDs overlap between scenes.
 type Overlap struct {
-	// Collide 組の場面が同じ event ID を持つ。全場面の投入が主キーの重複で落ちる
+	// Collide pairs of scenes share an event ID. Seeding all scenes fails on a duplicate primary key.
 	Collide int
-	// Prefix 組で、片方の expect が ID の先頭の文字列で行を選び、もう片方の ID がその文字列で始まる
+	// In Prefix pairs, one scene's expect selects rows by ID prefix, and the other's ID starts with that prefix.
 	Prefix int
 }
 
 const baseVenues = 4
 const baseAttendees = 20
 
-// Base は全場面が前提にする共通の行を返す。
+// Base returns the common rows that every scene depends on.
 func Base() string {
 	var b strings.Builder
 	for i := 1; i <= baseVenues; i++ {
@@ -42,8 +42,9 @@ func Base() string {
 	return b.String()
 }
 
-// Generate は seed から決定的に n 個の場面を作る。
-// 場面どうしは土台の行（会場・参加者）を共有して参照するので、文字列としては ID が重なって見えるが衝突ではない。
+// Generate deterministically creates n scenes from seed.
+// Scenes share references to the base rows (venues, attendees), so IDs look repeated as strings,
+// but these are not collisions.
 func Generate(seed int64, n int, ov Overlap) []Scene {
 	r := rand.New(rand.NewSource(seed))
 	ids := make([]string, n+1)
@@ -51,7 +52,7 @@ func Generate(seed int64, n int, ov Overlap) []Scene {
 	for i := 1; i <= n; i++ {
 		ids[i] = fmt.Sprintf("EV-%04d", i)
 	}
-	// 末尾の場面から順に、前半の場面と1組ずつ重ねる。前半の相手は組ごとに別にする
+	// From the last scene backward, pair each with a first-half scene. Each pair gets a different partner.
 	victims := r.Perm(n / 2)
 	k := n
 	for c := 0; c < ov.Collide && k > n/2; c, k = c+1, k-1 {

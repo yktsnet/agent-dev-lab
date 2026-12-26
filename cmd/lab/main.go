@@ -88,7 +88,7 @@ type stage struct {
 	sec  float64
 }
 
-// seedOnce は DB を作り直し、土台と全場面を投入して expect で確かめる。
+// seedOnce recreates the DB, seeds the base rows and all scenes, and verifies them with expect.
 func seedOnce(c dbx.Compose, scenes []scene.Scene) ([]stage, error) {
 	var out []stage
 	step := func(name string, f func() error) error {

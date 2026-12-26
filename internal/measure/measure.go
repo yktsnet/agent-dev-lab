@@ -48,7 +48,7 @@ func (x *Writer) Add(r Row) {
 
 func (x *Writer) Close() error { x.w.Flush(); return x.f.Close() }
 
-// Time は f にかかった秒数を返す。
+// Time returns the number of seconds f took.
 func Time(f func() error) (float64, error) {
 	t := time.Now()
 	err := f()
