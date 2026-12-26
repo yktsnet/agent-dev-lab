@@ -1,4 +1,4 @@
-# 変動要因をここで固定する。同じ値で流せば同じ場面ができる
+# Sources of variation are fixed here. Running with the same values produces the same scenes.
 seed = 42
 runs = 3
 results = "results/raw/seed-all.csv"

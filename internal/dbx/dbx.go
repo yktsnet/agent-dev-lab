@@ -7,9 +7,9 @@ import (
 	"strings"
 )
 
-// Compose は docker compose exec で mysql クライアントを起動して SQL を流す。
-// 1回ごとにプロセスと exec を起動するコストが、元の観測の「場面の数に比例する」待ちの正体なので、
-// ドライバで接続を張りっぱなしにする形にはしない。
+// Compose runs SQL by starting a mysql client through docker compose exec.
+// The cost of starting a process and an exec each time is what causes the wait "proportional to the
+// number of scenes" in the original observation, so do not keep a driver connection open instead.
 type Compose struct {
 	Project string
 	Env     []string
@@ -38,7 +38,7 @@ func (c Compose) Down() error {
 	return nil
 }
 
-// Exec は sql を1回の mysql クライアントで流し、出力を返す。
+// Exec runs sql in a single mysql client invocation and returns its output.
 func (c Compose) Exec(db, sql string) (string, error) {
 	args := []string{"exec", "-T", "mysql", "mysql", "-uroot", "-plab", "-N", "-B"}
 	if db != "" {

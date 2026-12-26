@@ -1,32 +1,32 @@
 # agent-dev-lab
 
-検証ループの待ちを測る Go の実験リポ。目的は `README.md` にある。
-問い・完成条件・段取りは `PLAN.md` にある。
+A Go experiment repo that measures waiting in the verification loop. The purpose is in `README.md`.
+The questions, completion criteria and plan are in `PLAN.md`.
 
-## コマンド
+## Commands
 
 ```bash
 go vet ./...
 go test ./...
-go run ./cmd/lab seed-all   # MySQL を compose で起こし、config.toml の条件で全場面の投入を測る
-go run ./cmd/lab down       # MySQL を止めてボリュームを消す
+go run ./cmd/lab seed-all   # start MySQL via compose and time seeding all scenes under config.toml conditions
+go run ./cmd/lab down       # stop MySQL and delete the volume
 ```
 
 ## 検証手段
 
-上の `go vet` と `go test`。CI も同じ2つを回す。テストは MySQL を使わない。
-投入や計測の変更は、場面の数を小さくした config をリポの外の一時ディレクトリに作って `-config` で流して確かめる。
+The `go vet` and `go test` above. CI runs the same two. Tests do not use MySQL.
+To verify changes to seeding or measurement, create a config with a small number of scenes in a temporary directory outside the repo and run it with `-config`.
 
-## 構成の要点
+## Architecture notes
 
-- SQL は1回ごとに `docker compose exec` で mysql クライアントを起動して流す（`internal/dbx`）。この起動のコストが、測りたい「場面の数に比例する待ち」の正体なので、ドライバで接続を張りっぱなしにする形に変えない
-- 場面は `config.toml` のシードから決定的に作る（`internal/scene`）。生成した場面をファイルとして置かない
-- 生データは `results/raw/` の CSV に追記する。集計は生データから作り直せる形にし、生データを書き換えない
+- Each SQL run starts a mysql client with `docker compose exec` (`internal/dbx`). This startup cost is the source of the "wait proportional to the number of scenes" we want to measure, so never change it to a persistent driver connection
+- Scenes are generated deterministically from the seed in `config.toml` (`internal/scene`). Do not store generated scenes as files
+- Raw data is appended to CSV files in `results/raw/`. Keep aggregates reproducible from the raw data, and do not rewrite raw data
 
-## 置かないもの
+## What not to include
 
-実在の業務ドメインの語・データ・接続情報を、コード・場面・文書に書かない。場面は中立のドメイン（イベントと予約）で作る。
+Do not put terms, data or connection details from a real business domain in code, scenes or documents. Build scenes in a neutral domain (events and reservations).
 
-## 作業の進め方
+## Workflow
 
-ブランチを切るときは worktree で切り、PR を出す。残っている作業は `issues/` に1件1ファイルで置き、済んだら `issues/done/` へ移す。
+Create branches as worktrees and open a PR. Keep remaining work in `issues/`, one file per item, and move it to `issues/done/` when finished.
