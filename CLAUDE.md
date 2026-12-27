@@ -8,13 +8,13 @@ The questions, completion criteria and plan are in `PLAN.md`.
 ```bash
 go vet ./...
 go test ./...
-go run ./cmd/lab seed-all   # start MySQL via compose and time seeding all scenes under config.toml conditions
+go run ./cmd/lab seed-all   # start MySQL with compose and time the seeding of all scenes with the config.toml settings
 go run ./cmd/lab down       # stop MySQL and delete the volume
 ```
 
 ## 検証手段
 
-The `go vet` and `go test` above. CI runs the same two. Tests do not use MySQL.
+Run `go vet` and `go test` as above. CI runs the same two. Tests do not use MySQL.
 To verify changes to seeding or measurement, create a config with a small number of scenes in a temporary directory outside the repo and run it with `-config`.
 
 ## Architecture notes
@@ -29,4 +29,4 @@ Do not put terms, data or connection details from a real business domain in code
 
 ## Workflow
 
-Create branches as worktrees and open a PR. Keep remaining work in `issues/`, one file per item, and move it to `issues/done/` when finished.
+When you need a branch, create it as a worktree, and open a PR. Keep remaining work in `issues/`, one file per item, and move it to `issues/done/` when finished.
