@@ -9,8 +9,8 @@ services:
     volumes:
       - ./mysql/${LAB_MYCNF:-default}.cnf:/etc/mysql/conf.d/lab.cnf:ro
     healthcheck:
-      # The temporary server during initialization listens only on a socket and has no root password yet.
-      # Without waiting for a password login over TCP, it is reported healthy mid-initialization.
+      # The temporary server that runs during initialization listens only on a socket and has no root password yet.
+      # Unless the check waits for a password login over TCP, MySQL is reported healthy mid-initialization.
       test: ["CMD", "mysql", "-h127.0.0.1", "-uroot", "-plab", "-e", "SELECT 1"]
       interval: 2s
       retries: 60

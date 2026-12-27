@@ -20,9 +20,9 @@ type Scene struct {
 
 // Overlap decides how IDs overlap between scenes.
 type Overlap struct {
-	// Collide pairs of scenes share an event ID. Seeding all scenes fails on a duplicate primary key.
+	// Collide is the number of scene pairs that share an event ID. Seeding all scenes fails on a duplicate primary key.
 	Collide int
-	// In Prefix pairs, one scene's expect selects rows by ID prefix, and the other's ID starts with that prefix.
+	// Prefix is the number of pairs where one scene's expect selects rows by ID prefix and the other's ID starts with it.
 	Prefix int
 }
 
@@ -52,7 +52,7 @@ func Generate(seed int64, n int, ov Overlap) []Scene {
 	for i := 1; i <= n; i++ {
 		ids[i] = fmt.Sprintf("EV-%04d", i)
 	}
-	// From the last scene backward, pair each with a first-half scene. Each pair gets a different partner.
+	// Working back from the last scene, overlap each with a different scene from the first half
 	victims := r.Perm(n / 2)
 	k := n
 	for c := 0; c < ov.Collide && k > n/2; c, k = c+1, k-1 {

@@ -8,8 +8,8 @@ import (
 )
 
 // Compose runs SQL by starting a mysql client through docker compose exec.
-// The cost of starting a process and an exec each time is what causes the wait "proportional to the
-// number of scenes" in the original observation, so do not keep a driver connection open instead.
+// Starting a process and an exec for every call is what made the wait in the original observation
+// "proportional to the number of scenes", so do not switch to a persistent driver connection.
 type Compose struct {
 	Project string
 	Env     []string
